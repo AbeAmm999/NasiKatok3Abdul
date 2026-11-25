@@ -194,10 +194,9 @@ export default function Home() {
   const [riceUnitPrice, setRiceUnitPrice] = useState("0.50");
   const [addonSambalEnabled, setAddonSambalEnabled] = useState(false);
   const [addonSambalType, setAddonSambalType] = useState("Tahai Biasa");
-  const [addonSambalPrice, setAddonSambalPrice] = useState("0.50");
+  const [addonSambalPrice, setAddonSambalPrice] = useState("2.00");
   useEffect(() => {
     if (siteSettings?.prices?.riceSmall != null) setRiceUnitPrice(String(siteSettings.prices.riceSmall));
-    if (siteSettings?.prices?.extraSambal != null) setAddonSambalPrice(String(siteSettings.prices.extraSambal));
   }, [siteSettings]);
   useEffect(() => {
     if (siteSettings?.branches?.[branch]?.enabled === false) {
@@ -845,7 +844,7 @@ export default function Home() {
               )}
 
               {showSeparateSambalAddon && (<div className="nk3-addon">
-                <Photo src={activeImagePaths.sambal} alt={tr("Sambal tambahan berasingan", "Separate extra sambal") } className="nk3-addon-photo" />
+                <div className="nk3-addon-photo" aria-label={tr("Gambar sambal belum dimuat naik", "Sambal image not uploaded yet")} style={{ display: "grid", placeItems: "center", fontSize: 28, fontWeight: 800, color: "#68756d", background: "#f1f3f1" }}>X</div>
                 <div className="nk3-addon-content">
                   <div className="nk3-addon-row"><strong>Extra Sambal</strong><strong>{addonSambalEnabled ? money(Number(addonSambalPrice)) : tr("Pilihan", "Optional")}</strong></div>
                   <label style={{ display: "flex", alignItems: "center", gap: 8, margin: "8px 0", fontSize: 14 }}>
@@ -855,7 +854,7 @@ export default function Home() {
                     {availableSambals.map((item: string) => <option key={item} value={item}>{item}</option>)}
                   </select>
                   <select aria-label={tr("Harga Add On sambal", "Add-on sambal price")} style={{ ...inputStyle, padding: "8px", fontSize: 14, width: "100%" }} value={addonSambalPrice} onChange={(e) => setAddonSambalPrice(e.target.value)}>
-                    {Array.from({ length: 10 }, (_, i) => ((i + 1) * 0.5).toFixed(2)).map((price) => <option key={price} value={price}>{money(Number(price))}</option>)}
+                    <option value="2.00">4 oz — $2.00</option><option value="4.00">8 oz — $4.00</option><option value="6.00">12 oz — $6.00</option>
                   </select>
                 </div>
               </div>
