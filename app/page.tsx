@@ -741,7 +741,7 @@ export default function Home() {
                       onClick={() => { if (!isUnavailable) toggleSambal(sambal); }}
                       title={isUnavailable ? tr("Lada Padi buat masa ini tidak tersedia", "Lada Padi is temporarily unavailable") : undefined}                      style={{ ...buttonStyle, minHeight: 58, padding: "12px 6px", border: isSelected ? "2px solid #c9a441" : isUnavailable ? "1px dashed #b8b8b0" : "1px solid #d8d8d2", background: isSelected ? "#075537" : isUnavailable ? "#eeeeea" : "#fff", color: isSelected ? "#fff8e7" : isUnavailable ? "#8b8b84" : "#123d2a", fontWeight: isSelected ? 700 : 500, overflowWrap: "anywhere", cursor: isUnavailable ? "not-allowed" : "pointer", opacity: isUnavailable ? 0.75 : 1 }}>
                       {isSelected ? "✓ " : ""}{sambal}{extraCount > 0 ? ` · ${tr("Extra", "Extra")} ×${extraCount}` : ""}{isUnavailable ? tr(" (Tidak tersedia)", " (Temporarily unavailable)") : ""}
-                      {isSelected && <span style={{ display: "block", marginTop: 5, fontSize: 11, lineHeight: 1.3, fontWeight: 500 }}>{extraCount > 0 ? tr(`( Extra ${money(extraSambalUnitPrice)} ✅ ) Tekan lagi untuk batalkan pilihan`, `( Extra ${money(extraSambalUnitPrice)} ✅ ) Tap again to cancel`) : tr(`Tekan lagi untuk Extra Sambal (+${money(extraSambalUnitPrice)})`, `Tap again for Extra Sambal (+${money(extraSambalUnitPrice)})`)}</span>}
+                      {isSelected && <span style={{ display: "block", marginTop: 5, fontSize: 11, lineHeight: 1.3, fontWeight: 500 }}>{extraCount > 0 ? tr(`( Extra ${money(sambal.replaceAll(" ", "").toLowerCase() === "ladapadi" ? 0.6 : extraSambalUnitPrice)} ✅ ) Tekan lagi untuk batalkan pilihan`, `( Extra ${money(extraSambalUnitPrice)} ✅ ) Tap again to cancel`) : tr(`Tekan lagi untuk Extra Sambal (+${money(sambal.replaceAll(" ", "").toLowerCase() === "ladapadi" ? 0.6 : extraSambalUnitPrice)})`, `Tap again for Extra Sambal (+${money(extraSambalUnitPrice)})`)}</span>}
                     </button>
                   );
                 })}
@@ -767,7 +767,7 @@ export default function Home() {
                   <strong>{tr("Extra Sambal dipilih", "Selected Extra Sambal")}</strong>
                   {selectedExtraSambals.map((extra, index) => (
                     <div key={`${extra}-${index}`} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, paddingTop: 8 }}>
-                      <span>{extra} — {money(extraSambalUnitPrice)}</span>
+                      <span>{extra} — {money(extra.replaceAll(" ", "").toLowerCase() === "ladapadi" ? 0.6 : extraSambalUnitPrice)}</span>
                       <button type="button" onClick={() => removeSelectedExtraSambal(index)} style={{ ...buttonStyle, padding: "6px 10px", color: "#a33a32", borderColor: "#d9aaa6", background: "#fff" }}>{tr("Buang Extra Sambal", "Remove Extra Sambal")}</button>
                     </div>
                   ))}
