@@ -135,7 +135,9 @@ export async function POST(request: Request) {
       } else if (raw.type === "plain_rice") {
         if (settings.addons?.plainRice === false || raw.name !== "Nasi Putih" || !ricePrices.includes(unitPrice)) return jsonError("Harga nasi putih tidak sah.");
       } else if (raw.type === "separate_sambal") {
-        if (settings.addons?.separateSambal === false || typeof raw.name !== "string" || !(sambalSettings.length ? enabledSambals.has(raw.name) : SAMBALS.has(raw.name)) || raw.name === "Lada Padi" || Number(raw.quantity) !== 1 || unitPrice < 0.5 || unitPrice > 5 || unitPrice % 0.5 !== 0) {
+        const isLadaPadi = typeof raw.name === "string" && raw.name.replaceAll(" ", "").toLowerCase() === "ladapadi";
+        const validSambalAddonPrices = isLadaPadi ? [4.5, 6.5] : [4, 6];
+        if (settings.addons?.separateSambal === false || typeof raw.name !== "string" || !(sambalSettings.length ? enabledSambals.has(raw.name) : SAMBALS.has(raw.name) || isLadaPadi) || Number(raw.quantity) !== 1 || !validSambalAddonPrices.includes(unitPrice)) {
           return jsonError("Pilihan Extra Sambal tidak sah.");
         }
       } else {
