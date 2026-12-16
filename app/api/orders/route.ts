@@ -103,7 +103,7 @@ export async function POST(request: Request) {
       if (!Number.isInteger(raw.quantity) || Number(raw.quantity) < 1 || Number(raw.quantity) > 100) {
         return jsonError("Kuantiti mestilah antara 1 hingga 100.");
       }
-      const usesLadaPadi = sambals.some((name) => name.replace(/\\s+/g, "").toLowerCase() === "ladapadi");
+      const usesLadaPadi = sambals.some((name) => name.replaceAll(" ", "").toLowerCase() === "ladapadi");
       const mainPrice = noSambal
         ? basePackPrice
         : usesLadaPadi
