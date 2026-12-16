@@ -850,7 +850,7 @@ export default function Home() {
               )}
 
               {showSeparateSambalAddon && (<div className="nk3-addon">
-                <div className="nk3-addon-photo" aria-label={tr("Gambar sambal belum dimuat naik", "Sambal image not uploaded yet")} style={{ display: "grid", placeItems: "center", fontSize: 28, fontWeight: 800, color: "#68756d", background: "#f1f3f1" }}>X</div>
+                <Photo src="/images/extra-sambal.jpg" alt={tr("Extra Sambal", "Extra sambal")} className="nk3-addon-photo" />
                 <div className="nk3-addon-content">
                   <div className="nk3-addon-row"><strong>Extra Sambal</strong><strong>{addonSambalEnabled ? money(Number(addonSambalPrice)) : tr("Pilihan", "Optional")}</strong></div>
                   <label style={{ display: "flex", alignItems: "center", gap: 8, margin: "8px 0", fontSize: 14 }}>
