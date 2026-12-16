@@ -31,7 +31,12 @@ function displaySambals(sambals: string[], extraSambals: string[], isEnglish: bo
 function pricePerPack(sambals: string[], extraSambals: string[] = [], basePrice = 1, extraPrice = 0.5) {
   if (sambals.includes(NO_SAMBAL)) return basePrice;
   const mainCount = sambals.length;
-  const mainPrice = basePrice + Math.max(0, mainCount - 2) * extraPrice;
+  const usesLadaPadi = sambals.some((name) => name.replace(/\\s+/g, "").toLowerCase() === "ladapadi");
+  // Any mix containing Lada Padi has a $0.20 premium and stays at the $1.20 pack price.
+  // Explicit extra portions remain subject to the existing Extra Sambal charge.
+  const mainPrice = usesLadaPadi
+    ? basePrice + 0.2
+    : basePrice + Math.max(0, mainCount - 2) * extraPrice;
   return mainPrice + extraSambals.length * extraPrice;
 }
 
