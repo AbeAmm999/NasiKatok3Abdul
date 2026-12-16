@@ -103,7 +103,13 @@ export async function POST(request: Request) {
       if (!Number.isInteger(raw.quantity) || Number(raw.quantity) < 1 || Number(raw.quantity) > 100) {
         return jsonError("Kuantiti mestilah antara 1 hingga 100.");
       }
-      const unitPrice = noSambal ? basePackPrice : basePackPrice + Math.max(0, sambals.length - 2) * extraSambalPrice + extraSambals.length * extraSambalPrice;
+      const usesLadaPadi = sambals.some((name) => name.replace(/\\s+/g, "").toLowerCase() === "ladapadi");
+      const mainPrice = noSambal
+        ? basePackPrice
+        : usesLadaPadi
+          ? basePackPrice + 0.2
+          : basePackPrice + Math.max(0, sambals.length - 2) * extraSambalPrice;
+      const unitPrice = mainPrice + extraSambals.length * extraSambalPrice;
       const lineTotal = roundMoney(unitPrice * Number(raw.quantity));
       subtotal += lineTotal;
       itemRows.push({
