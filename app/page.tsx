@@ -725,8 +725,9 @@ export default function Home() {
                 <div style={{ borderTop: "1px solid #e6d58b", paddingTop: 7 }}>
                   <strong style={{ display: "block", marginBottom: 3 }}>{tr("HARGA CAMPURAN", "MIXED SAMBAL PRICES")}</strong>
                   <ul style={{ margin: 0, paddingLeft: 18 }}>
-                    <li>{tr(`1–2 jenis sambal: ${money(basePackPrice)} sebungkus.`, `1–2 sambal types: ${money(basePackPrice)} per pack.`)}</li>
-                    <li>{tr(`3 jenis atau lebih: +${money(extraSambalUnitPrice)} bagi setiap jenis selepas 2 pilihan.`, `3 or more types: +${money(extraSambalUnitPrice)} for each type after the first 2.`)}</li>
+                    <li>{tr("Lada Padi atau campuran yang mengandungi Lada Padi: $1.20 sebungkus.", "Lada Padi or any mix containing Lada Padi: $1.20 per pack.")}</li>
+                    <li>{tr(`1–2 jenis sambal lain: ${money(basePackPrice)} sebungkus.`, `1–2 other sambal types: ${money(basePackPrice)} per pack.`)}</li>
+                    <li>{tr(`3 jenis atau lebih (tidak termasuk Lada Padi): +${money(extraSambalUnitPrice)} bagi setiap jenis selepas 2 pilihan.`, `3 or more types (excluding Lada Padi): +${money(extraSambalUnitPrice)} for each type after the first 2.`)}</li>
                   </ul>
                 </div>
               </div>
