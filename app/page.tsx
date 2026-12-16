@@ -37,7 +37,7 @@ function pricePerPack(sambals: string[], extraSambals: string[] = [], basePrice 
   const mainPrice = usesLadaPadi
     ? basePrice + 0.2
     : basePrice + Math.max(0, mainCount - 2) * extraPrice;
-  return mainPrice + extraSambals.length * extraPrice;
+  return mainPrice + extraSambals.reduce((sum, item) => sum + (item.replaceAll(" ", "").toLowerCase() === "ladapadi" ? 0.6 : extraPrice), 0);
 }
 
 const imagePaths = {
@@ -199,7 +199,7 @@ export default function Home() {
   const [riceUnitPrice, setRiceUnitPrice] = useState("0.50");
   const [addonSambalEnabled, setAddonSambalEnabled] = useState(false);
   const [addonSambalType, setAddonSambalType] = useState("Tahai Biasa");
-  const [addonSambalPrice, setAddonSambalPrice] = useState("2.00");
+  const [addonSambalPrice, setAddonSambalPrice] = useState("4.00");
   useEffect(() => {
     if (siteSettings?.prices?.riceSmall != null) setRiceUnitPrice(String(siteSettings.prices.riceSmall));
   }, [siteSettings]);
@@ -719,7 +719,7 @@ export default function Home() {
                 <ul style={{ margin: "0 0 8px", paddingLeft: 18 }}>
                   <li>{tr("Tekan sambal pilihan pertama.", "Tap your first sambal choice.")}</li>
                   <li>{tr("Tekan sambal lain untuk campur dalam bungkus yang sama.", "Tap other sambal types to mix them in the same pack.")}</li>
-                  <li>{tr(`Tekan sambal yang sama kali ke-2 untuk Extra Sambal (+${money(extraSambalUnitPrice)}).`, `Tap the same sambal a 2nd time for Extra Sambal (+${money(extraSambalUnitPrice)}).`)}</li>
+                  <li>{tr(`Tekan sambal yang sama kali ke-2 untuk Extra Sambal (+${money(extraSambalUnitPrice)}; Lada Padi $0.60).`, `Tap the same sambal a 2nd time for Extra Sambal (+${money(extraSambalUnitPrice)}; Lada Padi $0.60).`)}</li>
                   <li>{tr("Tekan kali ke-3 untuk membatalkan pilihan sambal itu.", "Tap a 3rd time to cancel that sambal choice.")}</li>
                 </ul>
                 <div style={{ borderTop: "1px solid #e6d58b", paddingTop: 7 }}>
@@ -856,11 +856,25 @@ export default function Home() {
                   <label style={{ display: "flex", alignItems: "center", gap: 8, margin: "8px 0", fontSize: 14 }}>
                     <input type="checkbox" checked={addonSambalEnabled} onChange={(e) => setAddonSambalEnabled(e.target.checked)} /> {tr("Tambah sambal berasingan", "Add sambal separately")}
                   </label>
-                  <select aria-label={tr("Jenis Add On sambal", "Add-on sambal type")} style={{ ...inputStyle, padding: "8px", fontSize: 14, marginBottom: 7, width: "100%" }} value={addonSambalType} onChange={(e) => setAddonSambalType(e.target.value)}>
+                  <select aria-label={tr("Jenis Add On sambal", "Add-on sambal type")} style={{ ...inputStyle, padding: "8px", fontSize: 14, marginBottom: 7, width: "100%" }} value={addonSambalType} onChange={(e) => {
+                    const nextType = e.target.value;
+                    const currentSize = ["2.00", "2.50"].includes(addonSambalPrice) ? "4" : ["4.00", "4.50"].includes(addonSambalPrice) ? "8" : "12";
+                    const isLadaPadi = nextType.replaceAll(" ", "").toLowerCase() === "ladapadi";
+                    setAddonSambalType(nextType);
+                    setAddonSambalPrice(currentSize === "12" ? (isLadaPadi ? "6.50" : "6.00") : (isLadaPadi ? "4.50" : "4.00"));
+                  }}>
                     {availableSambals.map((item: string) => <option key={item} value={item}>{item}</option>)}
                   </select>
                   <select aria-label={tr("Harga Add On sambal", "Add-on sambal price")} style={{ ...inputStyle, padding: "8px", fontSize: 14, width: "100%" }} value={addonSambalPrice} onChange={(e) => setAddonSambalPrice(e.target.value)}>
-                    <option value="2.00">4 oz — $2.00</option><option value="4.00">8 oz — $4.00</option><option value="6.00">12 oz — $6.00</option>
+                    <option value={addonSambalType.replaceAll(" ", "").toLowerCase() === "ladapadi" ? "2.50" : "2.00"} disabled>
+                      {tr("4 oz", "4 oz")} — {addonSambalType.replaceAll(" ", "").toLowerCase() === "ladapadi" ? "$2.50" : "$2.00"} ({tr("Habis sementara", "Temporarily sold out")})
+                    </option>
+                    <option value={addonSambalType.replaceAll(" ", "").toLowerCase() === "ladapadi" ? "4.50" : "4.00"}>
+                      8 oz — {addonSambalType.replaceAll(" ", "").toLowerCase() === "ladapadi" ? "$4.50" : "$4.00"}
+                    </option>
+                    <option value={addonSambalType.replaceAll(" ", "").toLowerCase() === "ladapadi" ? "6.50" : "6.00"}>
+                      12 oz — {addonSambalType.replaceAll(" ", "").toLowerCase() === "ladapadi" ? "$6.50" : "$6.00"}
+                    </option>
                   </select>
                 </div>
               </div>
