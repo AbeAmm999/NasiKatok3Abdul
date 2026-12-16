@@ -109,7 +109,7 @@ export async function POST(request: Request) {
         : usesLadaPadi
           ? basePackPrice + 0.2
           : basePackPrice + Math.max(0, sambals.length - 2) * extraSambalPrice;
-      const unitPrice = mainPrice + extraSambals.length * extraSambalPrice;
+      const unitPrice = mainPrice + extraSambals.reduce((sum, item) => sum + (item.replaceAll(" ", "").toLowerCase() === "ladapadi" ? 0.6 : extraSambalPrice), 0);
       const lineTotal = roundMoney(unitPrice * Number(raw.quantity));
       subtotal += lineTotal;
       itemRows.push({
