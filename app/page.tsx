@@ -131,7 +131,6 @@ export default function Home() {
   const riceLargePrice = Number(siteSettings?.prices?.riceLarge ?? 1);
   const calculatePackPrice = (sambals: string[], extras: string[] = []) => pricePerPack(sambals, extras, basePackPrice, extraSambalUnitPrice);
   const siteEnabled = siteSettings?.siteEnabled !== false;
-  const orderingEnabled = siteSettings?.orderingEnabled !== false;
   const branchConfig = siteSettings?.branches || {};
   const branchWhatsApp = branchConfig?.[branch]?.whatsapp || (branch === "Telisai" ? "6737141084" : "6738999443");
   const showChickenAddon = siteSettings?.addons?.friedChicken !== false;
@@ -159,6 +158,8 @@ export default function Home() {
   const bruneiHour = Number(bruneiParts.find((part) => part.type === "hour")?.value ?? "0");
   const bruneiMinute = Number(bruneiParts.find((part) => part.type === "minute")?.value ?? "0");
   const bruneiHourMinute = bruneiHour * 60 + bruneiMinute;
+  // Rimba accepts same-day Friday orders until 11:15 AM Brunei time.
+  const orderingEnabled = siteSettings?.orderingEnabled !== false && !(branch === "Rimba" && todaySelected && bruneiWeekday === "Fri" && bruneiHourMinute >= 11 * 60 + 15);
   const rimbaOperatingHours: Record<string, { open: number; close: number } | null> = {
     Mon: { open: 570, close: 960 }, Tue: { open: 570, close: 960 },
     Wed: { open: 570, close: 960 }, Thu: { open: 570, close: 960 },
@@ -227,6 +228,7 @@ export default function Home() {
       weekday: "short", timeZone: "Asia/Brunei",
     });
     const hours = operatingHours[selectedWeekday] ?? null;
+    const fridayRimbaPickup = branch === "Rimba" && selectedWeekday === "Fri";
     const slots: string[] = [];
     if (!hours) return slots;
 
@@ -236,7 +238,7 @@ export default function Home() {
       // The final pickup slot is 30 minutes before this branch's closing time.
       const earliestMinutes = bruneiHourMinute + Number(siteSettings?.orderRules?.todayLeadMinutes ?? 10);
       const firstSlotMinutes = Math.max(Math.ceil(hours.open / 10) * 10, Math.ceil(earliestMinutes / 10) * 10);
-      const lastAvailableMinutes = hours.close - 30;
+      const lastAvailableMinutes = Math.min(hours.close - 30, fridayRimbaPickup ? 11 * 60 + 30 : Number.POSITIVE_INFINITY);
       if (firstSlotMinutes > lastAvailableMinutes) return slots;
 
       const slotInterval = 10;
@@ -252,7 +254,7 @@ export default function Home() {
     }
 
     // Advance-date orders follow branch opening hours and stop 30 minutes before closing.
-    const lastAvailableMinutes = hours.close - 30;
+    const lastAvailableMinutes = Math.min(hours.close - 30, fridayRimbaPickup ? 11 * 60 + 30 : Number.POSITIVE_INFINITY);
     const slotInterval = 10;
     for (let mins = hours.open; mins <= lastAvailableMinutes; mins += slotInterval) {
       const hour = Math.floor(mins / 60);
@@ -386,6 +388,10 @@ export default function Home() {
   }
 
   async function confirmOrder() {
+    if (!orderingEnabled) {
+      setMessage(isEnglish ? "Ordering is closed for today." : "Tempahan hari ini ditutup.");
+      return;
+    }
     if (!name.trim() || !time || (!todaySelected && !date)) {
       setShowPickupValidation(true);
       setMessage(isEnglish ? "Please enter your name, pickup date and pickup time." : "Sila isi nama, tarikh dan waktu ambil.");
