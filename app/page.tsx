@@ -158,8 +158,8 @@ export default function Home() {
   const bruneiHour = Number(bruneiParts.find((part) => part.type === "hour")?.value ?? "0");
   const bruneiMinute = Number(bruneiParts.find((part) => part.type === "minute")?.value ?? "0");
   const bruneiHourMinute = bruneiHour * 60 + bruneiMinute;
-  // Rimba accepts same-day Friday orders until 11:15 AM Brunei time.
-  const orderingEnabled = siteSettings?.orderingEnabled !== false && !(branch === "Rimba" && todaySelected && bruneiWeekday === "Fri" && bruneiHourMinute >= 11 * 60 + 15);
+  // Effective immediately and every Friday: Rimba orders close at 11:15 AM Brunei time, regardless of the selected pickup-date toggle.
+  const orderingEnabled = siteSettings?.orderingEnabled !== false && !(branch === "Rimba" && bruneiWeekday === "Fri" && bruneiHourMinute >= 11 * 60 + 15);
   const rimbaOperatingHours: Record<string, { open: number; close: number } | null> = {
     Mon: { open: 570, close: 960 }, Tue: { open: 570, close: 960 },
     Wed: { open: 570, close: 960 }, Thu: { open: 570, close: 960 },
