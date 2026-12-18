@@ -294,7 +294,7 @@ export default function Home() {
       "> JUMLAH KESELURUHAN:",
       `- *BND ${money(total)}*`,
       "------------------------------",
-      "*Please Confirm This Order. Thank You!*",
+      "*Please Confirm My Order. ✅🙏🏻 Thank You! 🩵*",
     ].join("\n");
 
     setMessage(isEnglish ? "Order summary is ready. Send the WhatsApp message to complete your order." : "Ringkasan pesanan disediakan. Hantar mesej melalui WhatsApp untuk melengkapkan pesanan.");
