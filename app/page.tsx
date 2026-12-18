@@ -158,8 +158,6 @@ export default function Home() {
   const bruneiHour = Number(bruneiParts.find((part) => part.type === "hour")?.value ?? "0");
   const bruneiMinute = Number(bruneiParts.find((part) => part.type === "minute")?.value ?? "0");
   const bruneiHourMinute = bruneiHour * 60 + bruneiMinute;
-  // Same-day ordering closes 50 minutes before the selected branch's closing time: 30 minutes for final pickup plus 20 minutes order cutoff.
-  const orderingEnabled = siteSettings?.orderingEnabled !== false && !(todaySelected && todayHours && bruneiHourMinute >= todayHours.close - 50);
   const rimbaOperatingHours: Record<string, { open: number; close: number } | null> = {
     Mon: { open: 570, close: 960 }, Tue: { open: 570, close: 960 },
     Wed: { open: 570, close: 960 }, Thu: { open: 570, close: 960 },
@@ -182,6 +180,8 @@ export default function Home() {
       }))
     : fallbackOperatingHours;
   const todayHours = operatingHours[bruneiWeekday] ?? null;
+  // Same-day ordering closes 50 minutes before the selected branch's closing time: 30 minutes for final pickup plus 20 minutes order cutoff.
+  const orderingEnabled = siteSettings?.orderingEnabled !== false && !(todaySelected && todayHours && bruneiHourMinute >= todayHours.close - 50);
   // TODAY ordering closes 50 minutes before closing; pickup slots remain available until 30 minutes before closing.
   // Telisai is closed all day Sunday.
   const todayStartHour = Number(siteSettings?.orderRules?.todayStartHour ?? 6);
@@ -253,7 +253,7 @@ export default function Home() {
     }
 
     // Advance-date orders follow branch opening hours and stop 30 minutes before closing.
-    const lastAvailableMinutes = Math.min(hours.close - 30, fridayRimbaPickup ? 11 * 60 + 30 : Number.POSITIVE_INFINITY);
+    const lastAvailableMinutes = hours.close - 30;
     const slotInterval = 10;
     for (let mins = hours.open; mins <= lastAvailableMinutes; mins += slotInterval) {
       const hour = Math.floor(mins / 60);
