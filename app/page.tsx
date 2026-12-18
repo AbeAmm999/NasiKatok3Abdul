@@ -158,12 +158,12 @@ export default function Home() {
   const bruneiHour = Number(bruneiParts.find((part) => part.type === "hour")?.value ?? "0");
   const bruneiMinute = Number(bruneiParts.find((part) => part.type === "minute")?.value ?? "0");
   const bruneiHourMinute = bruneiHour * 60 + bruneiMinute;
-  // Effective immediately and every Friday: Rimba orders close at 11:15 AM Brunei time, regardless of the selected pickup-date toggle.
-  const orderingEnabled = siteSettings?.orderingEnabled !== false && !(branch === "Rimba" && bruneiWeekday === "Fri" && bruneiHourMinute >= 11 * 60 + 15);
+  // Same-day ordering closes 50 minutes before the selected branch's closing time: 30 minutes for final pickup plus 20 minutes order cutoff.
+  const orderingEnabled = siteSettings?.orderingEnabled !== false && !(todaySelected && todayHours && bruneiHourMinute >= todayHours.close - 50);
   const rimbaOperatingHours: Record<string, { open: number; close: number } | null> = {
     Mon: { open: 570, close: 960 }, Tue: { open: 570, close: 960 },
     Wed: { open: 570, close: 960 }, Thu: { open: 570, close: 960 },
-    Fri: { open: 570, close: 710 }, Sat: { open: 570, close: 960 },
+    Fri: { open: 570, close: 720 }, Sat: { open: 570, close: 960 },
     Sun: { open: 630, close: 810 },
   };
   const telisaiOperatingHours: Record<string, { open: number; close: number } | null> = {
@@ -182,11 +182,11 @@ export default function Home() {
       }))
     : fallbackOperatingHours;
   const todayHours = operatingHours[bruneiWeekday] ?? null;
-  // Pickup choices stop 30 minutes before each branch's daily closing time.
+  // TODAY ordering closes 50 minutes before closing; pickup slots remain available until 30 minutes before closing.
   // Telisai is closed all day Sunday.
   const todayStartHour = Number(siteSettings?.orderRules?.todayStartHour ?? 6);
-  const todayCloseBuffer = 30;
-  const todayButtonClosed = siteSettings?.orderRules?.todayEnabled === false || bruneiHourMinute < todayStartHour * 60 || !todayHours || bruneiHourMinute >= todayHours.close - todayCloseBuffer;
+  const todayOrderCloseBuffer = 50;
+  const todayButtonClosed = siteSettings?.orderRules?.todayEnabled === false || bruneiHourMinute < todayStartHour * 60 || !todayHours || bruneiHourMinute >= todayHours.close - todayOrderCloseBuffer;
   const [date, setDate] = useState(tomorrowDate);
   const [time, setTime] = useState("");
   const [selected, setSelected] = useState<string[]>([]);
@@ -228,7 +228,6 @@ export default function Home() {
       weekday: "short", timeZone: "Asia/Brunei",
     });
     const hours = operatingHours[selectedWeekday] ?? null;
-    const fridayRimbaPickup = branch === "Rimba" && selectedWeekday === "Fri";
     const slots: string[] = [];
     if (!hours) return slots;
 
@@ -238,7 +237,7 @@ export default function Home() {
       // The final pickup slot is 30 minutes before this branch's closing time.
       const earliestMinutes = bruneiHourMinute + Number(siteSettings?.orderRules?.todayLeadMinutes ?? 10);
       const firstSlotMinutes = Math.max(Math.ceil(hours.open / 10) * 10, Math.ceil(earliestMinutes / 10) * 10);
-      const lastAvailableMinutes = Math.min(hours.close - 30, fridayRimbaPickup ? 11 * 60 + 30 : Number.POSITIVE_INFINITY);
+      const lastAvailableMinutes = hours.close - 30;
       if (firstSlotMinutes > lastAvailableMinutes) return slots;
 
       const slotInterval = 10;
