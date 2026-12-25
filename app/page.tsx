@@ -201,6 +201,16 @@ export default function Home() {
   const [addonSambalEnabled, setAddonSambalEnabled] = useState(false);
   const [addonSambalType, setAddonSambalType] = useState("Tahai Biasa");
   const [addonSambalPrice, setAddonSambalPrice] = useState("4.00");
+  const [addonCart, setAddonCart] = useState<{ id: number; name: string; detail: string; quantity: number; unitPrice: number }[]>([]);
+  function addAddonToCart(name: string, detail: string, quantity: number, unitPrice: number) {
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 100) {
+      setMessage(isEnglish ? "Please choose a quantity between 1 and 100." : "Sila pilih kuantiti antara 1 hingga 100.");
+      return;
+    }
+    setAddonCart((current) => [...current, { id: Date.now() + Math.random(), name, detail, quantity, unitPrice }]);
+    setMessage(isEnglish ? `${name} added to cart.` : `${name} dimasukkan ke troli.`);
+  }
+  function removeAddonFromCart(id: number) { setAddonCart((current) => current.filter((item) => item.id !== id)); }
   useEffect(() => {
     if (siteSettings?.prices?.riceSmall != null) setRiceUnitPrice(String(siteSettings.prices.riceSmall));
   }, [siteSettings]);
@@ -215,10 +225,7 @@ export default function Home() {
     () => lines.reduce((sum, line) => sum + line.quantity * calculatePackPrice(line.sambals, line.extraSambals), 0),
     [lines]
   );
-  const addonTotal =
-    chickenQuantity * chickenUnitPrice +
-    riceQuantity * Number(riceUnitPrice) +
-    (addonSambalEnabled ? Number(addonSambalPrice) : 0);
+  const addonTotal = addonCart.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0);
   const total = subtotal + addonTotal;
 
   const timeSlots = useMemo(() => {
@@ -407,21 +414,7 @@ export default function Home() {
           line.quantity * calculatePackPrice(line.sambals, line.extraSambals)
         )}`
     );
-    const addonLines = [
-      ...(chickenQuantity > 0
-        ? [`${isEnglish ? "Fried chicken" : "Ayam Goreng"} × ${chickenQuantity} — ${money(chickenQuantity * chickenUnitPrice)}`]
-        : []),
-      ...(riceQuantity > 0
-        ? [
-            `${isEnglish ? "Plain rice" : "Nasi Putih"} × ${riceQuantity} (${money(Number(riceUnitPrice))}/${isEnglish ? "unit" : "unit"}) — ${money(
-              riceQuantity * Number(riceUnitPrice)
-            )}`,
-          ]
-        : []),
-      ...(addonSambalEnabled
-        ? [`${isEnglish ? "Extra Sambal (separate, not mixed into the nasi katok)" : "Extra Sambal (asing, tidak dicampur pada nasi katok)"} — ${addonSambalType} — ${money(Number(addonSambalPrice))}`]
-        : []),
-    ];
+    const addonLines = addonCart.map((item) => `${item.name}${item.detail ? ` (${item.detail})` : ""} × ${item.quantity} — ${money(item.quantity * item.unitPrice)}`);
     const pickupDate = todaySelected ? (isEnglish ? "Today" : "Hari Ini") : date;
     const messageText = [
       "*NEW ORDER NASI KATOK 3 ABDUL*",
@@ -816,99 +809,57 @@ export default function Home() {
           {stage === "addons" && (
             <section className="nk3-card">
               <h2 style={sectionTitleStyle}>🛍️ 5. {tr("Add On's", "Add-ons")}</h2>
-
+              <p style={{ ...noticeStyle, marginBottom: 14 }}>{tr("Pilih kuantiti dan tekan Tambah ke Troli bagi setiap item. Anda boleh terus memilih item lain tanpa mengesahkan Add On's.", "Choose a quantity and press Add to Cart for each item. You can keep selecting other items without confirming the add-ons.")}</p>
               {showChickenAddon && (<div className="nk3-addon">
                 <Photo src={activeImagePaths.chicken} alt={tr("Ayam goreng", "Fried chicken")} className="nk3-addon-photo" />
                 <div className="nk3-addon-content">
                   <div className="nk3-addon-row"><strong>{tr("Ayam Goreng", "Fried chicken")}</strong><strong>{money(chickenUnitPrice)}</strong></div>
                   <div className="nk3-addon-row" style={{ marginTop: 8 }}>
                     <span style={{ color: "#68756d", fontSize: 13 }}>{tr("Kuantiti", "Quantity")}</span>
-                    <div className="nk3-qty">
-                      <button type="button" aria-label={tr("Kurangkan ayam", "Decrease chicken")} onClick={() => setChickenQuantity((q) => Math.max(0, q - 1))}>−</button>
-                      <span>{chickenQuantity}</span>
-                      <button type="button" aria-label={tr("Tambah ayam", "Increase chicken")} onClick={() => setChickenQuantity((q) => Math.min(100, q + 1))}>+</button>
-                    </div>
+                    <div className="nk3-qty"><button type="button" onClick={() => setChickenQuantity((q) => Math.max(0, q - 1))}>−</button><span>{chickenQuantity}</span><button type="button" onClick={() => setChickenQuantity((q) => Math.min(100, q + 1))}>+</button></div>
                   </div>
+                  <button type="button" onClick={() => { addAddonToCart(tr("Ayam Goreng", "Fried chicken"), "", chickenQuantity, chickenUnitPrice); setChickenQuantity(0); }} style={{ ...buttonStyle, width: "100%", marginTop: 10, background: "#075537", color: "#fff8e7" }}>＋ {tr("Tambah ke Troli", "Add to Cart")}</button>
                 </div>
-              </div>
-
-              )}
-
+              </div>)}
               {showRiceAddon && (<div className="nk3-addon">
                 <Photo src={activeImagePaths.rice} alt={tr("Nasi putih", "Plain rice")} className="nk3-addon-photo" />
                 <div className="nk3-addon-content">
                   <div className="nk3-addon-row"><strong>{tr("Nasi Putih", "Plain rice")}</strong><strong>{money(Number(riceUnitPrice))}</strong></div>
                   <div className="nk3-addon-row" style={{ marginTop: 8 }}>
-                    <select aria-label={tr("Harga nasi putih", "Rice price")} style={{ ...inputStyle, padding: "8px 5px", fontSize: 14, maxWidth: 104 }} value={riceUnitPrice} onChange={(e) => setRiceUnitPrice(e.target.value)}>
-                      <option value={String(riceSmallPrice)}>{money(riceSmallPrice)}</option><option value={String(riceLargePrice)}>{money(riceLargePrice)}</option>
-                    </select>
-                    <div className="nk3-qty">
-                      <button type="button" aria-label={tr("Kurangkan nasi", "Decrease rice")} onClick={() => setRiceQuantity((q) => Math.max(0, q - 1))}>−</button>
-                      <span>{riceQuantity}</span>
-                      <button type="button" aria-label={tr("Tambah nasi", "Increase rice")} onClick={() => setRiceQuantity((q) => Math.min(100, q + 1))}>+</button>
-                    </div>
+                    <select aria-label={tr("Harga nasi putih", "Rice price")} style={{ ...inputStyle, padding: "8px 5px", fontSize: 14, maxWidth: 104 }} value={riceUnitPrice} onChange={(e) => setRiceUnitPrice(e.target.value)}><option value={String(riceSmallPrice)}>{money(riceSmallPrice)}</option><option value={String(riceLargePrice)}>{money(riceLargePrice)}</option></select>
+                    <div className="nk3-qty"><button type="button" onClick={() => setRiceQuantity((q) => Math.max(0, q - 1))}>−</button><span>{riceQuantity}</span><button type="button" onClick={() => setRiceQuantity((q) => Math.min(100, q + 1))}>+</button></div>
                   </div>
+                  <button type="button" onClick={() => { addAddonToCart(tr("Nasi Putih", "Plain rice"), money(Number(riceUnitPrice)), riceQuantity, Number(riceUnitPrice)); setRiceQuantity(0); }} style={{ ...buttonStyle, width: "100%", marginTop: 10, background: "#075537", color: "#fff8e7" }}>＋ {tr("Tambah ke Troli", "Add to Cart")}</button>
                 </div>
-              </div>
-
-
-              )}
-
+              </div>)}
               {showSeparateSambalAddon && (<div className="nk3-addon">
                 <Photo src="/images/extra-sambal.jpg" alt={tr("Extra Sambal", "Extra sambal")} className="nk3-addon-photo" />
                 <div className="nk3-addon-content">
-                  <div className="nk3-addon-row"><strong>Extra Sambal</strong><strong>{addonSambalEnabled ? money(Number(addonSambalPrice)) : tr("Pilihan", "Optional")}</strong></div>
-                  <label style={{ display: "flex", alignItems: "center", gap: 8, margin: "8px 0", fontSize: 14 }}>
-                    <input type="checkbox" checked={addonSambalEnabled} onChange={(e) => setAddonSambalEnabled(e.target.checked)} /> {tr("Tambah sambal berasingan", "Add sambal separately")}
-                  </label>
+                  <div className="nk3-addon-row"><strong>Extra Sambal</strong><strong>{money(Number(addonSambalPrice))}</strong></div>
+                  <label style={{ display: "block", margin: "8px 0", fontSize: 14 }}>{tr("Jenis sambal", "Sambal type")}</label>
                   <select aria-label={tr("Jenis Add On sambal", "Add-on sambal type")} style={{ ...inputStyle, padding: "8px", fontSize: 14, marginBottom: 7, width: "100%" }} value={addonSambalType} onChange={(e) => {
                     const nextType = e.target.value;
                     const currentSize = ["2.00", "2.50"].includes(addonSambalPrice) ? "4" : ["4.00", "4.50"].includes(addonSambalPrice) ? "8" : "12";
                     const isLadaPadi = nextType.replaceAll(" ", "").toLowerCase() === "ladapadi";
                     setAddonSambalType(nextType);
                     setAddonSambalPrice(currentSize === "12" ? (isLadaPadi ? "6.50" : "6.00") : (isLadaPadi ? "4.50" : "4.00"));
-                  }}>
-                    {availableSambals.map((item: string) => <option key={item} value={item}>{item}</option>)}
+                  }}>{availableSambals.map((item: string) => <option key={item} value={item}>{item}</option>)}</select>
+                  <select aria-label={tr("Saiz Add On sambal", "Add-on sambal size")} style={{ ...inputStyle, padding: "8px", fontSize: 14, width: "100%" }} value={addonSambalPrice} onChange={(e) => setAddonSambalPrice(e.target.value)}>
+                    <option value={addonSambalType.replaceAll(" ", "").toLowerCase() === "ladapadi" ? "2.50" : "2.00"} disabled>4 oz — {addonSambalType.replaceAll(" ", "").toLowerCase() === "ladapadi" ? "$2.50" : "$2.00"} ({tr("Habis sementara", "Temporarily sold out")})</option>
+                    <option value={addonSambalType.replaceAll(" ", "").toLowerCase() === "ladapadi" ? "4.50" : "4.00"}>8 oz — {addonSambalType.replaceAll(" ", "").toLowerCase() === "ladapadi" ? "$4.50" : "$4.00"}</option>
+                    <option value={addonSambalType.replaceAll(" ", "").toLowerCase() === "ladapadi" ? "6.50" : "6.00"}>12 oz — {addonSambalType.replaceAll(" ", "").toLowerCase() === "ladapadi" ? "$6.50" : "$6.00"}</option>
                   </select>
-                  <select aria-label={tr("Harga Add On sambal", "Add-on sambal price")} style={{ ...inputStyle, padding: "8px", fontSize: 14, width: "100%" }} value={addonSambalPrice} onChange={(e) => setAddonSambalPrice(e.target.value)}>
-                    <option value={addonSambalType.replaceAll(" ", "").toLowerCase() === "ladapadi" ? "2.50" : "2.00"} disabled>
-                      {tr("4 oz", "4 oz")} — {addonSambalType.replaceAll(" ", "").toLowerCase() === "ladapadi" ? "$2.50" : "$2.00"} ({tr("Habis sementara", "Temporarily sold out")})
-                    </option>
-                    <option value={addonSambalType.replaceAll(" ", "").toLowerCase() === "ladapadi" ? "4.50" : "4.00"}>
-                      8 oz — {addonSambalType.replaceAll(" ", "").toLowerCase() === "ladapadi" ? "$4.50" : "$4.00"}
-                    </option>
-                    <option value={addonSambalType.replaceAll(" ", "").toLowerCase() === "ladapadi" ? "6.50" : "6.00"}>
-                      12 oz — {addonSambalType.replaceAll(" ", "").toLowerCase() === "ladapadi" ? "$6.50" : "$6.00"}
-                    </option>
-                  </select>
+                  <button type="button" onClick={() => { addAddonToCart(tr("Extra Sambal", "Extra sambal"), addonSambalType + " · " + (addonSambalPrice === "4.50" || addonSambalPrice === "4.00" ? "8 oz" : "12 oz"), 1, Number(addonSambalPrice)); setAddonSambalEnabled(false); }} style={{ ...buttonStyle, width: "100%", marginTop: 10, background: "#075537", color: "#fff8e7" }}>＋ {tr("Tambah ke Troli", "Add to Cart")}</button>
                 </div>
+              </div>)}
+              <div className="nk3-card" style={{ marginTop: 14, padding: 12 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}><strong>🛒 {tr("Troli Add On's", "Add-ons cart")} ({addonCart.reduce((n, item) => n + item.quantity, 0)})</strong><strong>{money(addonTotal)}</strong></div>
+                {addonCart.length === 0 ? <p style={{ color: "#68756d", marginBottom: 0 }}>{tr("Troli masih kosong.", "Your cart is empty.")}</p> : addonCart.map((item) => <div key={item.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 0", borderBottom: "1px solid #eee" }}><span style={{ flex: "1 1 auto", minWidth: 0 }}>{item.name}{item.detail ? " · " + item.detail : ""} × {item.quantity}</span><strong style={{ whiteSpace: "nowrap" }}>{money(item.quantity * item.unitPrice)}</strong><button type="button" onClick={() => removeAddonFromCart(item.id)} style={{ ...buttonStyle, padding: "6px 9px", color: "#a33a32" }}>{tr("Buang", "Remove")}</button></div>)}
               </div>
-
-              )}
-
-              <div className="nk3-total-box" style={{ display: "flex", justifyContent: "space-between", gap: 10 }}>
-                <strong>{tr("Jumlah Add On's", "Add-ons total")}</strong><strong>{money(addonTotal)}</strong>
-              </div>
+              <div className="nk3-total-box" style={{ display: "flex", justifyContent: "space-between", gap: 10 }}><strong>{tr("Jumlah Add On's", "Add-ons total")}</strong><strong>{money(addonTotal)}</strong></div>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 12 }}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setChickenQuantity(0);
-                    setRiceQuantity(0);
-                    setAddonSambalEnabled(false);
-                    setStage("review");
-                  }}
-                  style={{ ...buttonStyle, width: "100%", padding: "12px 8px" }}
-                >
-                  {tr("Tidak, terima kasih", "No thanks")}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setStage("review")}
-                  style={{ ...buttonStyle, width: "100%", padding: "12px 8px", background: "#075537", color: "#fff8e7", borderColor: "#c9a441" }}
-                >
-                  {tr("Sahkan Add On", "Confirm add-ons")}
-                </button>
+                <button type="button" onClick={() => { setAddonCart([]); setChickenQuantity(0); setRiceQuantity(0); setAddonSambalEnabled(false); setStage("review"); }} style={{ ...buttonStyle, width: "100%", padding: "12px 8px" }}>{tr("Tidak, terima kasih", "No thanks")}</button>
+                <button type="button" onClick={() => setStage("review")} style={{ ...buttonStyle, width: "100%", padding: "12px 8px", background: "#075537", color: "#fff8e7", borderColor: "#c9a441" }}>{tr("Sahkan Add On", "Confirm add-ons")}</button>
               </div>
             </section>
           )}
@@ -926,9 +877,7 @@ export default function Home() {
               <div style={{ display: "flex", justifyContent: "space-between", gap: 10 }}><span>{tr("Subtotal", "Subtotal")}</span><strong>{money(subtotal)}</strong></div>
               <div style={{ marginTop: 10 }}>
                 <strong>{tr("Add On's", "Add-ons")}</strong>
-                {chickenQuantity > 0 && <p style={{ margin: "5px 0" }}>{tr("Ayam Goreng", "Fried chicken")} × {chickenQuantity} — {money(chickenQuantity)}</p>}
-                {riceQuantity > 0 && <p style={{ margin: "5px 0" }}>{tr("Nasi Putih", "Plain rice")} × {riceQuantity} — {money(riceQuantity * Number(riceUnitPrice))}</p>}
-                {addonSambalEnabled && <p style={{ margin: "5px 0" }}>{tr("Extra Sambal berasingan", "Separate Extra Sambal")} ({addonSambalType}) — {money(Number(addonSambalPrice))}</p>}
+                {addonCart.map((item) => <p key={item.id} style={{ margin: "5px 0" }}>{item.name}{item.detail ? ` (${item.detail})` : ""} × {item.quantity} — {money(item.quantity * item.unitPrice)}</p>)}
                 {addonTotal === 0 && <p style={{ color: "#68756d" }}>{tr("Tiada Add On.", "No add-ons.")}</p>}
               </div>
               <h2 style={{ display: "flex", justifyContent: "space-between", gap: 10, borderTop: "1px solid #e6e9e7", paddingTop: 12 }}><span>{tr("Jumlah", "Total")}</span><span>{money(total)}</span></h2>
