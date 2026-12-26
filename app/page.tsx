@@ -714,7 +714,13 @@ export default function Home() {
               <h2 style={sectionTitleStyle}>🌶️ 4. {tr("Pilihan sambal", "Choose sambal")}</h2>
               <div style={{ ...noticeStyle, marginBottom: 12, padding: "10px 12px", borderRadius: 12, fontSize: 12, lineHeight: 1.4 }}>
                 <strong style={{ display: "block", marginBottom: 4 }}>{tr("CARA PILIH & CAMPUR SAMBAL", "HOW TO CHOOSE & MIX SAMBAL")}</strong>
-                <p style={{ margin: "0 0 8px", fontWeight: 700 }}>{tr("Jika hanya mahu order Ayam Goreng, Nasi Putih atau Extra Sambal sahaja, sila tekan butang Add On's.", "If you only want to order Fried Chicken, Plain Rice or Extra Sambal, please use the Add On's button.")}</p>
+                <div style={{ display: "flex", alignItems: "flex-start", gap: 10, margin: "10px 0 14px", padding: "11px 12px", border: "1px solid #c9d8c9", borderLeft: "4px solid #075537", borderRadius: 10, background: "#f3f7ef", color: "#17432f" }}>
+                  <span aria-hidden="true" style={{ fontSize: 19, lineHeight: 1.3 }}>🛍️</span>
+                  <div style={{ minWidth: 0 }}>
+                    <strong style={{ display: "block", marginBottom: 3, fontSize: 12, letterSpacing: 0.45, textTransform: "uppercase" }}>{tr("Pesanan add-on sahaja", "Add-ons only")}</strong>
+                    <span style={{ display: "block", fontSize: 12, lineHeight: 1.5, fontWeight: 400 }}>{tr("Jika hanya ingin membeli Ayam Goreng, Nasi Putih atau Extra Sambal tanpa Nasi Katok, sila pilih item tersebut di bahagian Add On's.", "To order Fried Chicken, Plain Rice or Extra Sambal without Nasi Katok, please select the items in the Add On's section.")}</span>
+                  </div>
+                </div>
                 <ul style={{ margin: "0 0 8px", paddingLeft: 18 }}>
                   <li>{tr("Tekan sambal pilihan pertama.", "Tap your first sambal choice.")}</li>
                   <li>{tr("Tekan sambal lain untuk campur dalam bungkus yang sama.", "Tap other sambal types to mix them in the same pack.")}</li>
