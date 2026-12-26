@@ -714,6 +714,7 @@ export default function Home() {
               <h2 style={sectionTitleStyle}>🌶️ 4. {tr("Pilihan sambal", "Choose sambal")}</h2>
               <div style={{ ...noticeStyle, marginBottom: 12, padding: "10px 12px", borderRadius: 12, fontSize: 12, lineHeight: 1.4 }}>
                 <strong style={{ display: "block", marginBottom: 4 }}>{tr("CARA PILIH & CAMPUR SAMBAL", "HOW TO CHOOSE & MIX SAMBAL")}</strong>
+                <p style={{ margin: "0 0 8px", fontWeight: 700 }}>{tr("Jika hanya mahu order Ayam Goreng, Nasi Putih atau Extra Sambal sahaja, sila tekan butang Add On's.", "If you only want to order Fried Chicken, Plain Rice or Extra Sambal, please use the Add On's button.")}</p>
                 <ul style={{ margin: "0 0 8px", paddingLeft: 18 }}>
                   <li>{tr("Tekan sambal pilihan pertama.", "Tap your first sambal choice.")}</li>
                   <li>{tr("Tekan sambal lain untuk campur dalam bungkus yang sama.", "Tap other sambal types to mix them in the same pack.")}</li>
